@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tiktok-player-bot"
+version = "0.1.0"
+description = "Telegram bot for returning public TikTok videos inside Telegram."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "aiogram>=3.20,<4.0",
+    "curl_cffi>=0.7,<1.0",
+    "fastapi>=0.115,<1.0",
+    "pydantic-settings>=2.6,<3.0",
+    "python-dotenv>=1.0,<2.0",
+    "uvicorn[standard]>=0.32,<1.0",
+    "yt-dlp>=2025.1.15",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<9.0",
+    "ruff>=0.11,<1.0",
+]
+
+[project.scripts]
+tiktok-telegram-bot = "app.bot.main:run"
+tiktok-player-api = "app.api.main:run"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I"]

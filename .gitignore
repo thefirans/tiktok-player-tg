@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+storage/tmp/*
+!storage/tmp/.gitkeep
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.DS_Store

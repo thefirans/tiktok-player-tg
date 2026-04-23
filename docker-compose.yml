@@ -1,0 +1,20 @@
+services:
+  bot:
+    build: .
+    command: python -m app.bot.main
+    env_file:
+      - .env
+    volumes:
+      - ./storage/tmp:/app/storage/tmp
+    restart: unless-stopped
+
+  api:
+    build: .
+    command: python -m app.api.main
+    env_file:
+      - .env
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - ./storage/tmp:/app/storage/tmp
+    restart: unless-stopped
