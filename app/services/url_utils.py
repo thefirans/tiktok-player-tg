@@ -12,37 +12,54 @@ def _clean_candidate_url(url: str) -> str:
     return url.strip().rstrip(TRAILING_PUNCTUATION)
 
 
-def normalize_tiktok_url(url: str) -> str | None:
-    candidate = _clean_candidate_url(url)
+def _is_supported_tiktok_url(url: str) -> bool:
     try:
-        parsed = urlsplit(candidate)
+        parsed = urlsplit(url)
     except ValueError:
-        return None
+        return False
 
     if parsed.scheme not in {"http", "https"}:
-        return None
+        return False
 
     host = (parsed.hostname or "").lower()
     path = parsed.path.rstrip("/") or parsed.path
 
     if host in LONG_FORM_HOSTS:
-        if not LONG_FORM_PATH_RE.fullmatch(path or ""):
-            return None
-        normalized_host = "www.tiktok.com" if host == "tiktok.com" else host
-    elif host in GENERIC_PATH_HOSTS:
-        if not path or path == "/":
-            return None
-        normalized_host = host
-    else:
+        return LONG_FORM_PATH_RE.fullmatch(path or "") is not None
+
+    if host in GENERIC_PATH_HOSTS:
+        return bool(path and path != "/")
+
+    return False
+
+
+def normalize_tiktok_url(url: str) -> str | None:
+    candidate = _clean_candidate_url(url)
+    if not _is_supported_tiktok_url(candidate):
         return None
 
+    parsed = urlsplit(candidate)
+    host = (parsed.hostname or "").lower()
+    path = parsed.path.rstrip("/") or parsed.path
+
+    normalized_host = "www.tiktok.com" if host == "tiktok.com" else host
     normalized_path = path or "/"
     return urlunsplit(("https", normalized_host, normalized_path, "", ""))
 
 
-def extract_tiktok_url(text: str) -> str | None:
+def extract_tiktok_urls(text: str) -> list[str]:
+    urls: list[str] = []
     for raw_url in URL_RE.findall(text):
-        normalized_url = normalize_tiktok_url(raw_url)
-        if normalized_url:
-            return normalized_url
-    return None
+        candidate = _clean_candidate_url(raw_url)
+        if _is_supported_tiktok_url(candidate):
+            urls.append(candidate)
+    return urls
+
+
+def extract_first_tiktok_url(text: str) -> str | None:
+    urls = extract_tiktok_urls(text)
+    return urls[0] if urls else None
+
+
+def extract_tiktok_url(text: str) -> str | None:
+    return extract_first_tiktok_url(text)

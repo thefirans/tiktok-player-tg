@@ -12,7 +12,7 @@ from app.services.tiktok_downloader import (
     TikTokDownloader,
     VideoTooLargeError,
 )
-from app.services.url_utils import extract_tiktok_url
+from app.services.url_utils import extract_first_tiktok_url
 from app.utils.files import safe_unlink
 
 router = Router()
@@ -59,8 +59,8 @@ async def start_handler(message: Message) -> None:
 @router.message(F.text)
 async def tiktok_link_handler(message: Message) -> None:
     text = message.text or ""
-    normalized_url = extract_tiktok_url(text)
-    if not normalized_url:
+    tiktok_url = extract_first_tiktok_url(text)
+    if not tiktok_url:
         await message.answer(
             "Send a public TikTok link like https://www.tiktok.com/@user/video/... "
             "or a vm.tiktok.com short link."
@@ -79,7 +79,7 @@ async def tiktok_link_handler(message: Message) -> None:
 
     downloaded_video = None
     try:
-        downloaded_video = await asyncio.to_thread(downloader.download, normalized_url)
+        downloaded_video = await asyncio.to_thread(downloader.download, tiktok_url)
         caption = _build_caption(
             title=downloaded_video.title,
             uploader=downloaded_video.uploader,
@@ -97,13 +97,13 @@ async def tiktok_link_handler(message: Message) -> None:
             f"The current limit is {settings.max_video_size_mb} MB."
         )
     except DownloadError as exc:
-        logger.warning("TikTok download failed for %s: %s", normalized_url, exc)
+        logger.warning("TikTok download failed for %s: %s", tiktok_url, exc)
         await message.answer(
             "I couldn't download that TikTok video. "
             "Make sure the link is public and try again later."
         )
     except TelegramBadRequest as exc:
-        logger.warning("Telegram rejected video upload for %s: %s", normalized_url, exc)
+        logger.warning("Telegram rejected video upload for %s: %s", tiktok_url, exc)
         await message.answer("Telegram rejected this file, likely because it is too large.")
     finally:
         if downloaded_video is not None:
