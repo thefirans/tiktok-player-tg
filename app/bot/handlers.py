@@ -19,35 +19,6 @@ router = Router()
 logger = logging.getLogger(__name__)
 
 
-def _format_duration(total_seconds: int | None) -> str | None:
-    if total_seconds is None:
-        return None
-
-    minutes, seconds = divmod(total_seconds, 60)
-    hours, minutes = divmod(minutes, 60)
-
-    if hours:
-        return f"{hours:d}:{minutes:02d}:{seconds:02d}"
-
-    return f"{minutes:d}:{seconds:02d}"
-
-
-def _build_caption(title: str | None, uploader: str | None, duration: int | None) -> str | None:
-    lines: list[str] = []
-
-    if title:
-        lines.append(title[:120])
-
-    meta_parts = [part for part in (uploader, _format_duration(duration)) if part]
-    if meta_parts:
-        lines.append(" | ".join(meta_parts))
-
-    if not lines:
-        return None
-
-    return "\n".join(lines)[:1024]
-
-
 @router.message(CommandStart())
 async def start_handler(message: Message) -> None:
     await message.answer(
@@ -76,20 +47,11 @@ async def tiktok_link_handler(message: Message) -> None:
         impersonate=settings.ytdlp_impersonate,
     )
 
-    await message.answer("Processing your TikTok link...")
-
     downloaded_video = None
     try:
         downloaded_video = await asyncio.to_thread(downloader.download, tiktok_url)
-        caption = _build_caption(
-            title=downloaded_video.title,
-            uploader=downloaded_video.uploader,
-            duration=downloaded_video.duration,
-        )
-
         await message.answer_video(
             video=FSInputFile(downloaded_video.local_file_path),
-            caption=caption,
             supports_streaming=True,
         )
     except VideoTooLargeError:
