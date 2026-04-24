@@ -71,6 +71,7 @@ async def tiktok_link_handler(message: Message) -> None:
     downloader = TikTokDownloader(
         storage_dir=settings.storage_dir,
         max_video_size_bytes=settings.max_video_size_bytes,
+        cookie_file=settings.ytdlp_cookie_file,
         cookies_from_browser=settings.ytdlp_cookies_from_browser,
         impersonate=settings.ytdlp_impersonate,
     )

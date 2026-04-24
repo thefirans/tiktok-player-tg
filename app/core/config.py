@@ -19,6 +19,10 @@ class Settings(BaseSettings):
         default=None,
         validation_alias="YTDLP_COOKIES_FROM_BROWSER",
     )
+    ytdlp_cookie_file: str | None = Field(
+        default=None,
+        validation_alias="YTDLP_COOKIE_FILE",
+    )
     ytdlp_impersonate: str | None = Field(
         default=None,
         validation_alias="YTDLP_IMPERSONATE",

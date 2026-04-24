@@ -61,6 +61,19 @@ To find your Chrome profile, open `chrome://version` and check `Profile Path`.
 
 Do not commit cookies or a real `.env` file. Some sensitive TikToks may still fail even with cookies enabled.
 
+## VM TikTok Setup
+
+On the VM, the bot runs `yt-dlp` through the project venv using `sys.executable -m yt_dlp`.
+The downloader uses CLI mode because it matches the proven manual server command more reliably
+than the `yt-dlp` Python API for TikTok impersonation.
+
+For a cookie file based setup, use:
+
+```env
+YTDLP_COOKIE_FILE=storage/cookies/tiktok_cookies.txt
+YTDLP_IMPERSONATE=chrome
+```
+
 ## Run Locally
 
 Start the bot:
@@ -123,6 +136,7 @@ MAX_VIDEO_SIZE_MB=45
 LOG_LEVEL=INFO
 API_HOST=0.0.0.0
 API_PORT=8000
+YTDLP_COOKIE_FILE=
 YTDLP_COOKIES_FROM_BROWSER=
 YTDLP_IMPERSONATE=chrome
 ```
